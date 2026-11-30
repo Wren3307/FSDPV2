@@ -61,16 +61,19 @@ export function LoginForm({ fixedRole, onLoggedIn }) {
   );
 }
 
+// FP-30: instructors start on today's classes, the job they do most at the dojo; members start on their account.
+const homeFor = (user) => (user.role === 'instructor' ? '/attendance' : '/account');
+
 export default function Login() {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
 
-  if (user && user.role !== 'admin') return <Navigate to="/account" replace />;
+  if (user && user.role !== 'admin') return <Navigate to={homeFor(user)} replace />;
 
   return (
     <PageShell title="Log in" narrow>
       <p className="page-lead">Students and instructors log in here. Choose which one you are first.</p>
-      <LoginForm onLoggedIn={(u) => { setUser(u); navigate('/account'); }} />
+      <LoginForm onLoggedIn={(u) => { setUser(u); navigate(homeFor(u)); }} />
       <p className="page-aside">
         No account yet? <Link to="/signup">Sign up for free</Link>.<br />
         Forgot your password? Call Headquarters on <a href="tel:+6565131588">(+65) 6513 1588</a>.

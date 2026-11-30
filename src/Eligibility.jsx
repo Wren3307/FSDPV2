@@ -88,7 +88,7 @@ export default function Eligibility() {
 
   return (
     <div className="attendance">
-      <StaffHeader title="Eligibility" />
+      <StaffHeader title="Students" />
 
       <main className="att-main">
         <div className="elg-controls">

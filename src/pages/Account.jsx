@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ROLE_LABEL, api, useAuth } from '../auth.jsx';
 import { MembershipBanner, MembershipPanel, formatDay, useMembership } from '../Membership.jsx';
 import { HqTimetable } from '../Classes.jsx';
 import { Field, Notice, fieldProps, focusFirstError } from '../forms.jsx';
 import { GradingBanner, GradingTab } from '../GradingProgress.jsx';
 import { PageShell } from '../Layout.jsx';
+import { StaffShell } from '../StaffHeader.jsx';
 import { useApi } from '../useApi.jsx';
 import InstructorDashboard from '../InstructorDashboard';
 import StudentSelfServicePortal from '../StudentSelfServicePortal';
@@ -160,10 +161,6 @@ function MyStudentsTab() {
 
   return (
     <>
-      <p className="staff-links">
-        <Link className="button button-small" to="/attendance">Mark attendance</Link>
-        <Link className="button button-quiet button-small" to="/eligibility">Grading eligibility</Link>
-      </p>
       <p className="result-count" role="status">
         {shown.length === 1 ? '1 student' : `${shown.length} students`} at {dojo}
         {' · '}{shown.filter((m) => m.is_member).length} paid members
@@ -225,6 +222,29 @@ export default function Account() {
   const allDojos = dojos.data ?? [];
   const dojoNames = allDojos.filter((d) => d.status === 'open' && !d.membersOnly).map((d) => d.name).sort((a, b) => a.localeCompare(b));
 
+  const tabBar = (
+    <div className="tabs" role="group" aria-label="Account sections">
+      {tabs.map(([key, label]) => (
+        <button key={key} type="button" aria-pressed={tab === key} className={tab === key ? 'tab is-on' : 'tab'} onClick={() => setTab(key)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  // FP-30: instructors see their profile inside the staff area, with the same header as attendance,
+  // so going from attendance to profile and back never drops them onto the public website.
+  if (user.role === 'instructor') {
+    return (
+      <StaffShell title="My profile">
+        {tabBar}
+        {tab === 'profile' && <ProfileTab user={user} dojoNames={dojoNames} />}
+        {tab === 'students' && <MyStudentsTab />}
+        {tab === 'dashboard' && <InstructorDashboard />}
+      </StaffShell>
+    );
+  }
+
   return (
     <PageShell>
       <div className="account-head">
@@ -243,19 +263,11 @@ export default function Account() {
       {user.role === 'student' && <MembershipBanner membership={membership} reload={reloadMembership} />}
       {user.role === 'student' && <GradingBanner onShowProgress={() => setTab('grading')} />}
 
-      <div className="tabs" role="group" aria-label="Account sections">
-        {tabs.map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={tab === key} className={tab === key ? 'tab is-on' : 'tab'} onClick={() => setTab(key)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      {tabBar}
 
       {tab === 'profile' && <ProfileTab user={user} dojoNames={dojoNames} membership={membership} reloadMembership={reloadMembership} />}
       {tab === 'classes' && <MyClassesTab user={user} dojos={allDojos} />}
-      {tab === 'students' && <MyStudentsTab />}
       {tab === 'grading' && <GradingTab user={user} />}
-      {tab === 'dashboard' && <InstructorDashboard />}
       {tab === 'portal' && <StudentSelfServicePortal user={user} dojoNames={dojoNames} onProfileUpdated={(updated) => setUser(updated)} />}
     </PageShell>
   );

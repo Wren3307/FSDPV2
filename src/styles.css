@@ -289,8 +289,9 @@ cite { display: block; margin-top: 0.5rem; font-style: normal; font-size: 0.95re
 .att-message.ok { background: #eff6ff; color: var(--navy); }
 .att-message.error { background: #fef2f2; color: var(--red-dark); }
 .att-message.eligible { background: var(--blue); color: var(--white); } /* FP-11: a student has just become eligible */
-.att-nav { grid-column: 1 / -1; display: flex; gap: 0.25rem; }
-.att-nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 0.75rem; border-radius: 6px; color: var(--white); font-weight: 700; text-decoration: none; }
+/* FP-30: the staff pages as three equal tabs on a phone, so none of them drops onto a second row. */
+.att-nav { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.25rem; }
+.att-nav a { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0.25rem 0.5rem; border-radius: 6px; color: var(--white); font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; }
 .att-nav a:hover { background: rgb(255 255 255 / 0.12); color: var(--white); }
 .att-nav a[aria-current="page"] { background: var(--red); }
 .att-bar :focus-visible { outline-color: var(--white); }
@@ -319,7 +320,7 @@ cite { display: block; margin-top: 0.5rem; font-style: normal; font-size: 0.95re
 .elg-table th { background: var(--dark); color: var(--white); text-align: left; }
 .elg-table th, .elg-table td { padding: 0.5rem 0.6rem; border: 1px solid var(--grey-300); white-space: nowrap; }
 @media (min-width: 700px) {
-  .att-nav { grid-column: auto; }
+  .att-nav { grid-column: auto; display: flex; }
   .att-bar { grid-template-columns: auto auto 1fr auto; }
   .att-user { grid-column: auto; width: 20rem; }
 }
@@ -467,7 +468,7 @@ cite { display: block; margin-top: 0.5rem; font-style: normal; font-size: 0.95re
 
 /* Staff header and links, now that staff screens use the real login */
 .att-user { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
-.att-logout { background: none; border: 1.5px solid rgb(255 255 255 / 0.8); border-radius: 6px; color: var(--white); font: 600 0.95rem var(--body); padding: 0.3rem 0.8rem; cursor: pointer; }
+.att-logout { min-height: 44px; background: none; border: 1.5px solid rgb(255 255 255 / 0.8); border-radius: 6px; color: var(--white); font: 600 0.95rem var(--body); padding: 0.3rem 0.8rem; cursor: pointer; }
 .att-logout:hover { background: rgb(255 255 255 / 0.12); }
 .admin-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
 .admin-links a { color: var(--white); font-weight: 600; }

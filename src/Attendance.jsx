@@ -128,7 +128,7 @@ export default function Attendance() {
 
   return (
     <div className="attendance">
-      <StaffHeader title="Attendance" />
+      <StaffHeader title="Today’s classes" />
 
       {!session ? (
         <main className="att-main">

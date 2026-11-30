@@ -25,9 +25,11 @@ const IconMail = () => (
 function AccountLink({ onClick }) {
   const { user } = useAuth();
   const loggedIn = user && user.role !== 'admin';
+  // FP-30: instructors go straight into the staff area rather than a member-style account page.
+  const isInstructor = user?.role === 'instructor';
   return (
-    <Link className="nav-account" to={loggedIn ? '/account' : '/login'} onClick={onClick}>
-      {loggedIn ? 'My account' : 'Log in'}
+    <Link className="nav-account" to={!loggedIn ? '/login' : isInstructor ? '/attendance' : '/account'} onClick={onClick}>
+      {!loggedIn ? 'Log in' : isInstructor ? 'Staff area' : 'My account'}
     </Link>
   );
 }

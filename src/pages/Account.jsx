@@ -101,11 +101,8 @@ function ProfileTab({ user, dojoNames, membership, reloadMembership }) {
       <dl className="facts panel">
         <div><dt>Email</dt><dd>{user.email}</dd></div>
         <div><dt>Account</dt><dd>{ROLE_LABEL[user.role]}</dd></div>
-        <div><dt>Rank</dt><dd>{user.rank}</dd></div>
-        {user.role === 'student' && (
-          <div><dt>Membership</dt><dd>{user.is_member ? `Member until ${formatDay(user.member_until)}` : 'Not a member'}</dd></div>
-        )}
-        {user.role === 'student' && <div><dt>Principal Dojo</dt><dd>{user.dojo}</dd></div>}
+        {/* FP-32: a member's rank, dojo and membership are shown once, on Overview. */}
+        {user.role === 'instructor' && <div><dt>Rank</dt><dd>{user.rank}</dd></div>}
         {user.role === 'instructor' && <div><dt>Teaches at</dt><dd>{user.dojo ?? 'Not set'}</dd></div>}
         <div><dt>Account created</dt><dd>{formatDate(user.created_at)}</dd></div>
       </dl>
@@ -122,7 +119,7 @@ function MyClassesTab({ user, dojos }) {
   const timetable = useApi('/api/timetable');
   const dojo = dojos.find((d) => d.name === user.dojo);
 
-  if (!dojo) return <p className="empty">Choose your Principal Dojo on the Profile tab to see its classes.</p>;
+  if (!dojo) return <p className="empty">Choose your Principal Dojo on the Settings tab to see its classes.</p>;
   if (dojo.isHq) return timetable.data ? <HqTimetable data={timetable.data} /> : null;
 
   const slots = [...dojo.slots].sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day));
@@ -193,10 +190,10 @@ function MyStudentsTab() {
 }
 
 export default function Account() {
-  const { user, setUser, logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const dojos = useApi('/api/dojos');
-  const [tab, setTab] = useState('profile');
+  const [tab, setTab] = useState(null); // null until the user picks a tab (see `shown` below)
   // FP-2: members' paid membership. Reloads whenever the account's membership end date changes.
   const [membership, reloadMembership] = useMembership(user?.role === 'student', user?.member_until);
   // Set by the sign-up page when membership was ticked but online payment couldn't start.
@@ -205,19 +202,13 @@ export default function Account() {
   if (user === undefined) return <PageShell narrow><p>Loading your account&hellip;</p></PageShell>;
   if (!user || user.role === 'admin') return <Navigate to="/login" replace />;
 
-  const roleTab = user.role === 'student' ? ['classes', 'My classes'] : ['students', 'My students'];
-  const tabs = [['profile', 'Profile'], roleTab];
-
-  // FP-11 & FP-16: members get Grading progress and Student Self-Service Portal tabs
-  if (user.role === 'student') {
-    tabs.push(['grading', 'Grading']);
-    tabs.push(['portal', 'Student Portal']);
-  }
-
-  // FP-15: instructors get Progression & Attendance Dashboard tab
-  if (user.role === 'instructor') {
-    tabs.push(['dashboard', 'Progression Dashboard']);
-  }
+  // FP-32: members get four tabs with one job each. Overview (the FP-16 portal) only shows things;
+  // Settings is the only place to change them. Instructors keep their own tabs (FP-15, FP-30).
+  const tabs = user.role === 'student'
+    ? [['overview', 'Overview'], ['classes', 'My classes'], ['grading', 'Grading'], ['profile', 'Settings']]
+    : [['profile', 'Profile'], ['students', 'My students'], ['dashboard', 'Progression Dashboard']];
+  // Until a tab is picked, members start on Overview and instructors on Profile.
+  const shown = tab ?? tabs[0][0];
 
   const allDojos = dojos.data ?? [];
   const dojoNames = allDojos.filter((d) => d.status === 'open' && !d.membersOnly).map((d) => d.name).sort((a, b) => a.localeCompare(b));
@@ -225,7 +216,7 @@ export default function Account() {
   const tabBar = (
     <div className="tabs" role="group" aria-label="Account sections">
       {tabs.map(([key, label]) => (
-        <button key={key} type="button" aria-pressed={tab === key} className={tab === key ? 'tab is-on' : 'tab'} onClick={() => setTab(key)}>
+        <button key={key} type="button" aria-pressed={shown === key} className={shown === key ? 'tab is-on' : 'tab'} onClick={() => setTab(key)}>
           {label}
         </button>
       ))}
@@ -238,9 +229,9 @@ export default function Account() {
     return (
       <StaffShell title="My profile">
         {tabBar}
-        {tab === 'profile' && <ProfileTab user={user} dojoNames={dojoNames} />}
-        {tab === 'students' && <MyStudentsTab />}
-        {tab === 'dashboard' && <InstructorDashboard />}
+        {shown === 'profile' && <ProfileTab user={user} dojoNames={dojoNames} />}
+        {shown === 'students' && <MyStudentsTab />}
+        {shown === 'dashboard' && <InstructorDashboard />}
       </StaffShell>
     );
   }
@@ -265,10 +256,10 @@ export default function Account() {
 
       {tabBar}
 
-      {tab === 'profile' && <ProfileTab user={user} dojoNames={dojoNames} membership={membership} reloadMembership={reloadMembership} />}
-      {tab === 'classes' && <MyClassesTab user={user} dojos={allDojos} />}
-      {tab === 'grading' && <GradingTab user={user} />}
-      {tab === 'portal' && <StudentSelfServicePortal user={user} dojoNames={dojoNames} onProfileUpdated={(updated) => setUser(updated)} />}
+      {shown === 'overview' && <StudentSelfServicePortal user={user} dojos={allDojos} onOpen={setTab} />}
+      {shown === 'classes' && <MyClassesTab user={user} dojos={allDojos} />}
+      {shown === 'grading' && <GradingTab user={user} />}
+      {shown === 'profile' && <ProfileTab user={user} dojoNames={dojoNames} membership={membership} reloadMembership={reloadMembership} />}
     </PageShell>
   );
 }

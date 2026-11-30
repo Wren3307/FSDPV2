@@ -11,7 +11,7 @@ const REFRESH_MS = 5000;
 
 // Loads `path` from the API now, then again every few seconds.
 // Returns [data, reload]: data is null until the first answer arrives, and reload() asks again at once.
-function useLive(path) {
+export function useLive(path) {
   const [data, setData] = useState(null);
   const [reloads, setReloads] = useState(0);
 
